@@ -1,10 +1,12 @@
-import pytest
 import asyncio
+
+import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy.pool import StaticPool
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
-from .database import Base, get_session
-from .main import app
+from sqlalchemy.pool import StaticPool
+
+from database import Base, get_session
+from main import app
 
 
 @pytest.fixture
@@ -25,7 +27,7 @@ def client():
             yield session
 
     asyncio.run(setup())
-    app.dependency_overrides[get_session] = get_session
+    app.dependency_overrides[get_session] = get_test_session
 
     with TestClient(app) as test_client:
         yield test_client
@@ -42,13 +44,13 @@ def create_recipe(client, name="омлет", cook_time=10):
             "cook_time": cook_time,
             "ingredients": ["яйца", "молоко"],
             "description": "взбить и пожарить",
-        }
+        },
     )
 
 
 def test_create_recipe(client):
     response = create_recipe(client)
-    assert response.status_code == 200
+    assert response.status_code == 201
     assert response.json()["name"] == "омлет"
     assert response.json()["views"] == 0
 
@@ -68,7 +70,7 @@ def test_recipes_sorting(client):
     client.get(f"/recipes/{first_id}")
     response = client.get("/recipes")
     assert response.status_code == 200
-    assert [recipe["name"] for recipe in response.json() == ["омлет", "каша", "суп"]]
+    assert [recipe["name"] for recipe in response.json()] == ["омлет", "паста", "суп"]
 
 
 def test_recipe_not_found(client):

@@ -1,0 +1,6 @@
+fastapi
+sqlalchemy[asyncio]
+aiosqlite
+pydantic
+pytest
+httpx

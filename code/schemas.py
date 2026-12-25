@@ -1,4 +1,4 @@
-from pydantic import ConfigDict, Field, BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class RecipeCreate(BaseModel):
@@ -22,5 +22,10 @@ class RecipeList(BaseModel):
 
 class RecipeDetails(BaseModel):
     """информация о рецепте"""
+
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    views: int
+    name: str
     ingredients: list[str]
     description: str

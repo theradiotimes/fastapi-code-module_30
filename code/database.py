@@ -1,11 +1,10 @@
 from pathlib import Path
+
 from sqlalchemy.ext.asyncio import (
-    AsyncSession,
-    create_async_engine,
     async_sessionmaker,
+    create_async_engine,
 )
 from sqlalchemy.orm import DeclarativeBase
-
 
 DB_PATH = Path(__file__).with_name("recipes.db")
 DATABASE_URL = f"sqlite+aiosqlite:///{DB_PATH}"
